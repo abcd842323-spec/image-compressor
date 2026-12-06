@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Image Compressor — इमेज कंप्रेसर (Exact KB)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Public+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f1;
+        --surface: #ffffff;
+        --surface-2: #e9efe4;
+        --ink: #1c2a1e;
+        --ink-soft: #4a5a4d;
+        --line: #d3dcc9;
+        --accent: #166e4f;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcefe2;
+        --warm: #c4531d;
+        --warm-soft: #fbe9dd;
+        --result-bg: #173d2a;
+        --result-ink: #f2f8f0;
+        --result-soft: #a9cbb2;
+        --chip-bg: #ffffff;
+        --shadow: 0 10px 30px rgba(23, 61, 42, 0.10);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10160f;
+          --surface: #1a211a;
+          --surface-2: #232b22;
+          --ink: #eef4ea;
+          --ink-soft: #aebba9;
+          --line: #33402f;
+          --accent: #4cc38a;
+          --accent-ink: #0c1a10;
+          --accent-soft: #1e3325;
+          --warm: #f0935c;
+          --warm-soft: #3a2417;
+          --result-bg: #0d2b1a;
+          --result-ink: #f2f8f0;
+          --result-soft: #8fb89c;
+          --chip-bg: #1a211a;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Public Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      /* ---------- Header ---------- */
+      header { padding: 10px 2px 18px; }
+      .kicker {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--accent);
+      }
+      .kicker::before { content: ""; width: 26px; height: 3px; background: var(--warm); border-radius: 2px; }
+      h1 {
+        font-family: "DM Serif Display", "Noto Sans Devanagari", serif;
+        font-weight: 400; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.08;
+        margin: 8px 0 6px;
+      }
+      h1 .hi { color: var(--accent); }
+      .lede { margin: 0; color: var(--ink-soft); font-size: 1rem; max-width: 58ch; }
+      .lede strong { color: var(--ink); }
+
+      /* ---------- Cards ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 16px; margin-bottom: 18px;
+      }
+      .card h2 { font-size: 1.02rem; margin: 0 0 4px; }
+      .card h2 .hi { color: var(--ink-soft); font-weight: 600; font-size: 0.9rem; }
+      .card .sub { margin: 0 0 12px; color: var(--ink-soft); font-size: 0.9rem; }
+
+      /* ---------- Drop zone ---------- */
+      .drop {
+        border: 2px dashed var(--accent); border-radius: 12px; background: var(--accent-soft);
+        padding: 26px 16px; text-align: center; cursor: pointer;
+      }
+      .drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .drop.drag { background: var(--surface-2); border-color: var(--warm); }
+      .drop .big { font-size: 1.15rem; font-weight: 800; margin: 0 0 4px; }
+      .drop .small { margin: 0; color: var(--ink-soft); font-size: 0.88rem; }
+      .drop .pick {
+        display: inline-block; margin-top: 12px; background: var(--accent); color: var(--accent-ink);
+        font-weight: 700; border-radius: 999px; padding: 10px 22px; min-height: 2.75rem; line-height: 1.55;
+      }
+      .privacy-note { margin: 10px 0 0; font-size: 0.85rem; color: var(--ink-soft); text-align: center; }
+      .privacy-note strong { color: var(--accent); }
+
+      /* ---------- Tabs / chips / fields ---------- */
+      .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+      .tab {
+        appearance: none; border: 0; background: var(--surface-2); color: var(--ink-soft);
+        font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+        padding: 8px 14px; border-radius: 999px; min-height: 2.75rem;
+      }
+      .tab .hi { font-weight: 600; font-size: 0.82rem; }
+      .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+      .tab[aria-selected="true"] .hi { color: inherit; opacity: 0.85; }
+
+      .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+      .field { margin-bottom: 14px; }
+      .field-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+      @media (min-width: 620px) { .field-row { grid-template-columns: 1fr 1fr; } }
+      input[type="number"], select {
+        width: 100%; font: inherit; color: var(--ink);
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 10px 12px;
+      }
+      input[type="number"] { font-size: 1.2rem; font-weight: 700; }
+      input[type="number"]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      select { font-weight: 600; }
+      .with-unit { display: flex; align-items: stretch; gap: 8px; }
+      .with-unit input { flex: 1; }
+      .with-unit .unit-tag {
+        display: grid; place-items: center; padding: 0 14px; font-weight: 800;
+        background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 10px;
+      }
+
+      .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+      .chip {
+        appearance: none; border: 1.5px solid var(--line); background: var(--chip-bg);
+        color: var(--ink); border-radius: 999px; padding: 8px 14px;
+        font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; min-height: 2.75rem;
+      }
+      .chip:hover { border-color: var(--accent); }
+      .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+      input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 2.75rem; cursor: pointer; }
+      .range-head { display: flex; justify-content: space-between; align-items: baseline; }
+      .range-val { font-weight: 800; font-size: 1.1rem; color: var(--accent); }
+
+      .note {
+        background: var(--warm-soft); color: var(--ink); border-radius: 10px;
+        padding: 10px 12px; font-size: 0.9rem; margin: 0 0 14px;
+      }
+      .note strong { color: var(--warm); }
+
+      .lock-btn {
+        appearance: none; border: 1.5px solid var(--line); background: var(--chip-bg); color: var(--ink);
+        font: inherit; font-size: 0.88rem; font-weight: 700; border-radius: 999px;
+        padding: 8px 14px; cursor: pointer; min-height: 2.75rem;
+      }
+      .lock-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+      /* ---------- Preview / result ---------- */
+      .preview-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+      @media (min-width: 620px) { .preview-grid { grid-template-columns: 1fr 1fr; } }
+      figure.shot { margin: 0; }
+      figure.shot .frame {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+        display: grid; place-items: center; min-height: 150px; overflow: hidden;
+      }
+      figure.shot img { max-width: 100%; max-height: 260px; display: block; }
+      figure.shot figcaption { padding: 8px 2px 0; font-size: 0.9rem; }
+      figure.shot figcaption .cap-title { font-weight: 800; display: block; }
+      figure.shot figcaption .cap-meta { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+      .result {
+        background: var(--result-bg); color: var(--result-ink);
+        border-radius: 10px; padding: 16px; margin-top: 14px;
+      }
+      .result-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--result-soft); margin: 0 0 2px; }
+      .result-value { font-size: clamp(1.5rem, 5vw, 2.1rem); font-weight: 800; line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
+      .result-value .unit { font-size: 0.55em; font-weight: 600; color: var(--result-soft); }
+      .result-echo { margin: 4px 0 0; font-size: 0.92rem; color: var(--result-soft); }
+      .status-line { margin: 10px 0 0; font-size: 0.92rem; }
+      .status-line:empty { margin: 0; }
+
+      .btn {
+        appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 800;
+        border-radius: 999px; padding: 12px 24px; min-height: 2.75rem; font-size: 1rem;
+      }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); width: 100%; margin-top: 14px; }
+      .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+      .btn-warm { background: var(--warm); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-warm { color: #1c1005; } }
+      .btn-ghost {
+        background: transparent; border: 1.5px solid var(--line); color: var(--ink); width: 100%; margin-top: 10px;
+      }
+      .busy { opacity: 0.6; pointer-events: none; }
+
+      /* ---------- Reference ---------- */
+      section.ref { margin-top: 30px; }
+      section.ref > h2 {
+        font-family: "DM Serif Display", "Noto Sans Devanagari", serif; font-weight: 400;
+        font-size: 1.55rem; margin: 0 0 4px;
+      }
+      section.ref > p { color: var(--ink-soft); margin: 0 0 14px; font-size: 0.95rem; }
+      .ref-grid { display: grid; gap: 14px; }
+      @media (min-width: 680px) { .ref-grid { grid-template-columns: 1fr 1fr; } }
+      .ref-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+      .ref-box h3 { margin: 0 0 8px; font-size: 1rem; }
+      .ref-box h3 .tag {
+        display: inline-block; background: var(--warm-soft); color: var(--warm);
+        font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+        border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px;
+      }
+      .ref-box table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+      .ref-box td { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+      .ref-box tr:last-child td { border-bottom: 0; }
+      .ref-box td:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
+      .ref-box p.tip { font-size: 0.9rem; color: var(--ink-soft); margin: 0 0 6px; }
+      .ref-box p.tip strong { color: var(--ink); }
+
+      /* ---------- Pack banner ---------- */
+      .pack {
+        margin-top: 30px; background: var(--warm-soft); border: 1.5px solid var(--warm);
+        border-radius: var(--radius); padding: 16px;
+      }
+      .pack .pack-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .pack .pack-title { font-weight: 800; font-size: 1.02rem; flex: 1 1 220px; margin: 0; }
+      .pack .pack-title .price { color: var(--warm); }
+      .pack .toggle {
+        appearance: none; border: 1.5px solid var(--warm); background: transparent; color: var(--warm);
+        font: inherit; font-weight: 700; font-size: 0.88rem; border-radius: 999px;
+        padding: 8px 16px; cursor: pointer; min-height: 2.75rem;
+      }
+      .pack .pack-body { display: none; margin-top: 12px; }
+      .pack.open .pack-body { display: block; }
+      .pack .pack-body p { margin: 0 0 10px; font-size: 0.94rem; }
+      .pack .get-btn {
+        display: inline-block; background: var(--warm); color: #fff; text-decoration: none;
+        font-weight: 800; border-radius: 999px; padding: 11px 22px; min-height: 2.75rem; line-height: 1.5;
+      }
+      @media (prefers-color-scheme: dark) { .pack .get-btn { color: #1c1005; } }
+
+      .ad-slot { margin-top: 26px; }
+
+      footer { margin-top: 34px; color: var(--ink-soft); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 14px; }
+      footer p { margin: 0 0 6px; }
+      footer .by { font-weight: 700; color: var(--ink); }
+
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <span class="kicker">Free daily tool · मुफ़्त रोज़ का टूल</span>
+        <h1>Image Compressor <span class="hi">· इमेज कंप्रेसर</span></h1>
+        <p class="lede">Photo ko <strong>target KB</strong> tak chhota karo — sarkari form, exam application ya WhatsApp ke liye. Target size likho (jaise 50 KB ya 100 KB), tool khud quality adjust karke photo ko us size ke andar le aayega — form me photo hamesha target se kam ya barabar hi chalti hai.</p>
+      </header>
+
+      <!-- Step 1: upload -->
+      <div class="card">
+        <h2>Step 1 · Photo chuno <span class="hi">· फ़ोटो चुनें</span></h2>
+        <p class="sub">JPG, PNG ya WebP photo select karo. Original size aur dimensions turant dikhenge.</p>
+        <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="Photo select karo — फ़ोटो चुनें">
+          <p class="big">Photo yahan drop karo, ya tap karke chuno</p>
+          <p class="small">Drag &amp; drop bhi chalega · JPG / PNG / WebP</p>
+          <span class="pick">Photo Select Karo · फ़ोटो चुनें</span>
+        </div>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+        <p class="privacy-note"><strong>100% private:</strong> photo tumhare phone/computer se bahar kahin nahi jati — saara kaam isi page ke andar hota hai, koi upload nahi.</p>
+      </div>
+
+      <!-- Step 2: settings -->
+      <div class="card" id="settingsCard" hidden>
+        <h2>Step 2 · Size set karo <span class="hi">· साइज़ सेट करें</span></h2>
+        <p class="sub" id="origInfo">—</p>
+
+        <div class="tabs" role="tablist" aria-label="Compression mode">
+          <button type="button" class="tab" id="tabTarget" role="tab" aria-selected="true">Target Size <span class="hi">· निश्चित KB</span></button>
+          <button type="button" class="tab" id="tabQuality" role="tab" aria-selected="false">Quality Slider <span class="hi">· क्वालिटी</span></button>
+        </div>
+
+        <div id="targetPane">
+          <div class="field">
+            <label for="targetKb">TARGET SIZE · कितने KB me chahiye?</label>
+            <div class="with-unit">
+              <input type="number" id="targetKb" inputmode="numeric" min="5" max="10240" step="1" value="100" />
+              <span class="unit-tag">KB</span>
+            </div>
+            <div class="chip-row" id="targetChips" aria-label="Target size presets"></div>
+          </div>
+        </div>
+
+        <div id="qualityPane" hidden>
+          <div class="field">
+            <div class="range-head">
+              <label for="qualityRange" style="margin:0;">QUALITY · क्वालिटी (zyada = saaf photo, bada size)</label>
+              <span class="range-val" id="qualityVal">80%</span>
+            </div>
+            <input type="range" id="qualityRange" min="5" max="100" step="1" value="80" />
+          </div>
+        </div>
+
+        <p class="note" id="pngNote" hidden><strong>PNG note:</strong> PNG lossless hota hai — isme quality slider kaam nahi karta. Target size tak pahunchne ke liye photo ke dimensions (width × height) apne aap chhote kiye jayenge.</p>
+
+        <div class="field">
+          <label>FORMAT · किस format me chahiye?</label>
+          <div class="chip-row" id="formatChips" style="margin-top:0;">
+            <button type="button" class="chip" data-format="image/jpeg" aria-pressed="true">JPEG · सबसे छोटा</button>
+            <button type="button" class="chip" data-format="image/png" aria-pressed="false">PNG · lossless</button>
+            <button type="button" class="chip" data-format="image/webp" aria-pressed="false">WebP · नया format</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>RESIZE · चौड़ाई (width) presets</label>
+          <div class="chip-row" id="resizeChips" style="margin-top:0;">
+            <button type="button" class="chip" data-width="0" aria-pressed="true">Original</button>
+            <button type="button" class="chip" data-width="1920" aria-pressed="false">1920 px</button>
+            <button type="button" class="chip" data-width="1280" aria-pressed="false">1280 px</button>
+            <button type="button" class="chip" data-width="800" aria-pressed="false">800 px</button>
+            <button type="button" class="chip" data-width="500" aria-pressed="false">500 px</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field" style="margin-bottom:0;">
+            <label for="widthInput">WIDTH · चौड़ाई (px)</label>
+            <input type="number" id="widthInput" inputmode="numeric" min="10" step="1" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="heightInput">HEIGHT · ऊँचाई (px)</label>
+            <input type="number" id="heightInput" inputmode="numeric" min="10" step="1" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="lock-btn" id="aspectBtn" aria-pressed="true">Aspect Ratio Lock: ON · अनुपात लॉक चालू</button>
+        </div>
+      </div>
+
+      <!-- Step 3: result -->
+      <div class="card" id="resultCard" hidden>
+        <h2>Step 3 · Result <span class="hi">· परिणाम</span></h2>
+        <p class="sub">Pehle (original) aur baad (compressed) — dono ka size aur dimensions compare karo.</p>
+
+        <div class="preview-grid">
+          <figure class="shot">
+            <div class="frame"><img id="beforeImg" alt="Original photo preview" /></div>
+            <figcaption>
+              <span class="cap-title">Pehle · Original</span>
+              <span class="cap-meta" id="beforeMeta">—</span>
+            </figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="frame"><img id="afterImg" alt="Compressed photo preview" /></div>
+            <figcaption>
+              <span class="cap-title">Baad me · Compressed</span>
+              <span class="cap-meta" id="afterMeta">—</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="result" aria-live="polite">
+          <p class="result-label">Compressed size · नया साइज़</p>
+          <p class="result-value"><span id="resultValue">…</span></p>
+          <p class="result-echo" id="resultEcho">Photo process ho rahi hai…</p>
+          <p class="status-line" id="statusLine"></p>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="downloadBtn" disabled>Download Karo · डाउनलोड करें</button>
+        <button type="button" class="btn btn-ghost" id="newBtn">Dusri Photo · दूसरी फ़ोटो चुनें</button>
+      </div>
+
+      <section class="ref" aria-label="Form size guide">
+        <h2>Form Upload Guide · फ़ॉर्म साइज़ गाइड</h2>
+        <p>Sarkari aur exam forms me photo/signature ke size aam taur par itne mange jate hain — apne form ke instructions ek baar zaroor check kar lena.</p>
+        <div class="ref-grid">
+          <div class="ref-box">
+            <h3>Common Sizes · आम साइज़ <span class="tag">Forms</span></h3>
+            <table>
+              <tr><td>Passport photo (फ़ोटो)</td><td>20 – 50 KB</td></tr>
+              <tr><td>Signature (हस्ताक्षर)</td><td>10 – 20 KB</td></tr>
+              <tr><td>Photo + signature (bade form)</td><td>50 – 100 KB</td></tr>
+              <tr><td>Document scan (दस्तावेज़)</td><td>200 – 500 KB</td></tr>
+            </table>
+          </div>
+          <div class="ref-box">
+            <h3>Tips · सुझाव <span class="tag">Help</span></h3>
+            <p class="tip"><strong>JPEG sabse chhota</strong> banta hai — form upload ke liye JPEG hi best hai.</p>
+            <p class="tip"><strong>Transparent photo</strong> ko JPEG banane par peeche safed (white) background aa jayega.</p>
+            <p class="tip"><strong>Size phir bhi zyada?</strong> Target KB aur kam kar do — tool dimensions bhi apne aap ghata dega.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="pack" id="packBanner">
+        <div class="pack-head">
+          <p class="pack-title">Good Morning Kids Printable Pack — 20 pages, sirf <span class="price">₹199</span></p>
+          <button type="button" class="toggle" id="packToggle" aria-expanded="false">Details dekho · विवरण</button>
+        </div>
+        <div class="pack-body">
+          <p>Bachon ke liye 20 pages ka printable pack — ghar par print karke roz ki practice aur activities ke liye. Pack Telegram bot se turant milta hai.</p>
+          <a class="get-btn" href="https://t.me/GoodMorningKidsBot" target="_blank" rel="noopener">Pack Lo — ₹199 · Telegram par</a>
+        </div>
+      </div>
+
+      <div class="ad-slot" aria-label="Advertisement">
+        <div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+      </div>
+
+      <footer>
+        <p>Saara compression tumhare browser ke andar hota hai (Canvas technology) — photo kisi server par upload nahi hoti. 1 KB = 1,024 bytes mana gaya hai.</p>
+        <p class="by">By Mahesh Kumar</p>
+      </footer>
+    </div>
+
+    <script>
+      // ---------------- State ----------------
+      var state = {
+        file: null,
+        img: null,
+        origURL: null,
+        origW: 0, origH: 0, origBytes: 0, origType: "",
+        mode: "target",           // "target" | "quality"
+        format: "image/jpeg",
+        aspectLock: true,
+        outBlob: null, outURL: null, outW: 0, outH: 0, outName: "",
+        runId: 0
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+      var dropZone = $("dropZone"), fileInput = $("fileInput");
+      var settingsCard = $("settingsCard"), resultCard = $("resultCard");
+      var origInfo = $("origInfo");
+      var tabTarget = $("tabTarget"), tabQuality = $("tabQuality");
+      var targetPane = $("targetPane"), qualityPane = $("qualityPane");
+      var targetKb = $("targetKb"), qualityRange = $("qualityRange"), qualityVal = $("qualityVal");
+      var pngNote = $("pngNote");
+      var widthInput = $("widthInput"), heightInput = $("heightInput"), aspectBtn = $("aspectBtn");
+      var beforeImg = $("beforeImg"), afterImg = $("afterImg");
+      var beforeMeta = $("beforeMeta"), afterMeta = $("afterMeta");
+      var resultValue = $("resultValue"), resultEcho = $("resultEcho"), statusLine = $("statusLine");
+      var downloadBtn = $("downloadBtn");
+
+      var TARGET_PRESETS = [20, 50, 100, 200, 500];
+
+      // ---------------- Helpers ----------------
+      function fmtBytes(b) {
+        if (b == null || isNaN(b)) return "—";
+        if (b < 1024) return b + " B";
+        if (b < 1024 * 1024) return (Math.round(b / 1024 * 10) / 10) + " KB";
+        return (Math.round(b / (1024 * 1024) * 100) / 100) + " MB";
+      }
+      function fmtKb(b) { return (Math.round(b / 1024 * 10) / 10) + " KB"; }
+      function extFor(mime) {
+        if (mime === "image/png") return "png";
+        if (mime === "image/webp") return "webp";
+        return "jpg";
+      }
+      function typeName(mime) {
+        if (mime === "image/png") return "PNG";
+        if (mime === "image/webp") return "WebP";
+        return "JPEG";
+      }
+
+      var canvas = document.createElement("canvas");
+      function encode(w, h, mime, quality) {
+        return new Promise(function (resolve) {
+          canvas.width = Math.max(1, Math.round(w));
+          canvas.height = Math.max(1, Math.round(h));
+          var ctx = canvas.getContext("2d");
+          if (mime === "image/jpeg") {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          ctx.drawImage(state.img, 0, 0, canvas.width, canvas.height);
+          if (canvas.toBlob) {
+            canvas.toBlob(function (blob) { resolve(blob); }, mime, quality);
+          } else {
+            // Very old browser fallback
+            var url = canvas.toDataURL(mime, quality);
+            var bin = atob(url.split(",")[1]);
+            var arr = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            resolve(new Blob([arr], { type: mime }));
+          }
+        });
+      }
+
+      // ---------------- File loading ----------------
+      function loadFile(file) {
+        if (!file) return;
+        if (["image/jpeg", "image/png", "image/webp"].indexOf(file.type) === -1) {
+          statusLine.textContent = "";
+          alertNote("Sirf JPG, PNG ya WebP photo chalegi. Ye file " + (file.type || "unknown type") + " hai.");
+          return;
+        }
+        if (state.origURL) URL.revokeObjectURL(state.origURL);
+        state.file = file;
+        state.origBytes = file.size;
+        state.origType = file.type;
+        state.origURL = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          state.img = img;
+          state.origW = img.naturalWidth;
+          state.origH = img.naturalHeight;
+          widthInput.value = state.origW;
+          heightInput.value = state.origH;
+          markResizeChips();
+          origInfo.textContent = "Original: " + file.name + " · " + fmtBytes(state.origBytes) + " · " +
+            state.origW + " × " + state.origH + " px · " + typeName(state.origType);
+          beforeImg.src = state.origURL;
+          beforeMeta.textContent = fmtBytes(state.origBytes) + " · " + state.origW + " × " + state.origH + " px";
+          settingsCard.hidden = false;
+          resultCard.hidden = false;
+          processImage();
+          settingsCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+        img.onerror = function () {
+          alertNote("Ye photo khul nahi payi — koi dusri photo try karo.");
+        };
+        img.src = state.origURL;
+      }
+
+      function alertNote(msg) {
+        resultCard.hidden = false;
+        resultValue.textContent = "—";
+        resultEcho.textContent = msg;
+        statusLine.textContent = "";
+        downloadBtn.disabled = true;
+      }
+
+      dropZone.addEventListener("click", function () { fileInput.click(); });
+      dropZone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+      });
+      fileInput.addEventListener("change", function () {
+        if (fileInput.files && fileInput.files[0]) loadFile(fileInput.files[0]);
+        fileInput.value = "";
+      });
+      ["dragenter", "dragover"].forEach(function (ev) {
+        dropZone.addEventListener(ev, function (e) { e.preventDefault(); dropZone.classList.add("drag"); });
+      });
+      ["dragleave", "drop"].forEach(function (ev) {
+        dropZone.addEventListener(ev, function (e) { e.preventDefault(); dropZone.classList.remove("drag"); });
+      });
+      dropZone.addEventListener("drop", function (e) {
+        var dt = e.dataTransfer;
+        if (dt && dt.files && dt.files[0]) loadFile(dt.files[0]);
+      });
+      document.addEventListener("paste", function (e) {
+        var items = (e.clipboardData || {}).items || [];
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.indexOf("image/") === 0) {
+            loadFile(items[i].getAsFile());
+            break;
+          }
+        }
+      });
+
+      // ---------------- Settings UI ----------------
+      // Target preset chips
+      var targetChipsEl = $("targetChips");
+      TARGET_PRESETS.forEach(function (kb) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = kb + " KB";
+        b.setAttribute("aria-pressed", kb === 100 ? "true" : "false");
+        b.addEventListener("click", function () {
+          targetKb.value = kb;
+          markTargetChips();
+          schedule();
+        });
+        targetChipsEl.appendChild(b);
+      });
+      function markTargetChips() {
+        var v = parseInt(targetKb.value, 10);
+        var chips = targetChipsEl.children;
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].setAttribute("aria-pressed", TARGET_PRESETS[i] === v ? "true" : "false");
+        }
+      }
+      targetKb.addEventListener("input", function () { markTargetChips(); schedule(); });
+
+      // Mode tabs
+      function setMode(mode) {
+        state.mode = mode;
+        tabTarget.setAttribute("aria-selected", mode === "target" ? "true" : "false");
+        tabQuality.setAttribute("aria-selected", mode === "quality" ? "true" : "false");
+        targetPane.hidden = mode !== "target";
+        qualityPane.hidden = mode !== "quality";
+        updatePngNote();
+        schedule();
+      }
+      tabTarget.addEventListener("click", function () { setMode("target"); });
+      tabQuality.addEventListener("click", function () { setMode("quality"); });
+
+      qualityRange.addEventListener("input", function () {
+        qualityVal.textContent = qualityRange.value + "%";
+        schedule();
+      });
+
+      // Format chips
+      var formatChips = $("formatChips").children;
+      for (var fi = 0; fi < formatChips.length; fi++) {
+        formatChips[fi].addEventListener("click", function () {
+          state.format = this.getAttribute("data-format");
+          for (var j = 0; j < formatChips.length; j++) {
+            formatChips[j].setAttribute("aria-pressed", formatChips[j] === this ? "true" : "false");
+          }
+          updatePngNote();
+          schedule();
+        });
+      }
+      function updatePngNote() {
+        pngNote.hidden = state.format !== "image/png";
+      }
+
+      // Resize chips
+      var resizeChips = $("resizeChips").children;
+      function markResizeChips() {
+        var w = parseInt(widthInput.value, 10);
+        for (var i = 0; i < resizeChips.length; i++) {
+          var cw = parseInt(resizeChips[i].getAttribute("data-width"), 10);
+          var match = (cw === 0 && w === state.origW) || cw === w;
+          resizeChips[i].setAttribute("aria-pressed", match ? "true" : "false");
+        }
+      }
+      for (var ri = 0; ri < resizeChips.length; ri++) {
+        resizeChips[ri].addEventListener("click", function () {
+          var w = parseInt(this.getAttribute("data-width"), 10);
+          if (w === 0 || w >= state.origW) w = state.origW;
+          widthInput.value = w;
+          if (state.aspectLock) heightInput.value = Math.max(1, Math.round(state.origH * w / state.origW));
+          markResizeChips();
+          schedule();
+        });
+      }
+
+      // Width / height inputs
+      widthInput.addEventListener("input", function () {
+        var w = parseInt(widthInput.value, 10);
+        if (state.aspectLock && w > 0 && state.origW) {
+          heightInput.value = Math.max(1, Math.round(state.origH * w / state.origW));
+        }
+        markResizeChips();
+        schedule();
+      });
+      heightInput.addEventListener("input", function () {
+        var h = parseInt(heightInput.value, 10);
+        if (state.aspectLock && h > 0 && state.origH) {
+          widthInput.value = Math.max(1, Math.round(state.origW * h / state.origH));
+        }
+        markResizeChips();
+        schedule();
+      });
+      aspectBtn.addEventListener("click", function () {
+        state.aspectLock = !state.aspectLock;
+        aspectBtn.setAttribute("aria-pressed", state.aspectLock ? "true" : "false");
+        aspectBtn.textContent = state.aspectLock
+          ? "Aspect Ratio Lock: ON · अनुपात लॉक चालू"
+          : "Aspect Ratio Lock: OFF · अनुपात लॉक बंद";
+        if (state.aspectLock && state.origW) {
+          var w = parseInt(widthInput.value, 10) || state.origW;
+          heightInput.value = Math.max(1, Math.round(state.origH * w / state.origW));
+        }
+        schedule();
+      });
+
+      // ---------------- Compression engine ----------------
+      var timer = null;
+      function schedule() {
+        if (!state.img) return;
+        clearTimeout(timer);
+        timer = setTimeout(processImage, 250);
+      }
+
+      function wantedDims() {
+        var w = parseInt(widthInput.value, 10);
+        var h = parseInt(heightInput.value, 10);
+        if (!w || w < 1) w = state.origW;
+        if (!h || h < 1) h = state.origH;
+        return { w: Math.min(w, 12000), h: Math.min(h, 12000) };
+      }
+
+      function processImage() {
+        if (!state.img) return;
+        var myRun = ++state.runId;
+        var dims = wantedDims();
+        var mime = state.format;
+        var notes = [];
+
+        resultCard.classList.add("busy");
+        resultValue.textContent = "…";
+        resultEcho.textContent = "Photo process ho rahi hai…";
+        statusLine.textContent = "";
+        downloadBtn.disabled = true;
+
+        var done = function (blob, w, h) {
+          if (myRun !== state.runId) return; // a newer run took over
+          if (state.mode === "target" && state.targetBytes && blob && blob.size <= state.targetBytes) {
+            notes.unshift("Target " + fmtKb(state.targetBytes) + " tha — photo " + fmtKb(blob.size) + " me aa gayi, matlab target ke andar hai.");
+          }
+          resultCard.classList.remove("busy");
+          if (!blob) {
+            resultValue.textContent = "—";
+            resultEcho.textContent = "Compression fail ho gaya — dusra format ya bada target try karo.";
+            return;
+          }
+          if (state.outURL) URL.revokeObjectURL(state.outURL);
+          state.outBlob = blob;
+          state.outW = Math.round(w); state.outH = Math.round(h);
+          state.outURL = URL.createObjectURL(blob);
+          var base = state.file ? state.file.name.replace(/\.[^.]+$/, "") : "photo";
+          state.outName = base + "-compressed." + extFor(mime);
+
+          afterImg.src = state.outURL;
+          afterMeta.textContent = fmtBytes(blob.size) + " · " + state.outW + " × " + state.outH + " px · " + typeName(mime);
+          resultValue.innerHTML = "";
+          resultValue.appendChild(document.createTextNode(fmtKb(blob.size)));
+          var unit = document.createElement("span");
+          unit.className = "unit";
+          unit.textContent = " (" + blob.size.toLocaleString("en-IN") + " bytes)";
+          resultValue.appendChild(unit);
+
+          var saved = (1 - blob.size / state.origBytes) * 100;
+          if (saved >= 0) {
+            resultEcho.textContent = "Original " + fmtBytes(state.origBytes) + " → ab " + fmtBytes(blob.size) +
+              " · " + (Math.round(saved * 10) / 10) + "% chhota hua · " + state.outW + " × " + state.outH + " px · " + typeName(mime);
+          } else {
+            resultEcho.textContent = "Original " + fmtBytes(state.origBytes) + " → ab " + fmtBytes(blob.size) +
+              " · size " + (Math.round(-saved * 10) / 10) + "% badh gaya (format badalne se aisa ho sakta hai) · " +
+              state.outW + " × " + state.outH + " px · " + typeName(mime);
+          }
+          statusLine.textContent = notes.join(" ");
+          downloadBtn.disabled = false;
+        };
+
+        if (state.mode === "quality") {
+          var q = parseInt(qualityRange.value, 10) / 100;
+          if (mime === "image/png") notes.push("PNG me quality slider kaam nahi karta (lossless format hai) — size sirf dimensions se ghatega.");
+          encode(dims.w, dims.h, mime, q).then(function (blob) { done(blob, dims.w, dims.h); });
+          return;
+        }
+
+        // ----- Target-size mode -----
+        var kb = parseFloat(targetKb.value);
+        if (!kb || kb < 1) kb = 100;
+        var targetBytes = Math.round(kb * 1024);
+        state.targetBytes = targetBytes;
+
+        // Shortcut: no resize, same format, already under target → keep original file
+        if (dims.w === state.origW && dims.h === state.origH && mime === state.origType && state.origBytes <= targetBytes) {
+          notes.push("Photo pehle se hi " + kb + " KB se chhoti hai — original file hi sabse achhi quality degi, wahi download hogi.");
+          done(state.file, state.origW, state.origH);
+          return;
+        }
+
+        if (mime === "image/png") {
+          notes.push("PNG lossless hai, isliye target size ke liye dimensions ghata kar size control kiya gaya hai.");
+          shrinkToFit(dims.w, dims.h, mime, 1, targetBytes, myRun, function (blob, w, h, shrunk) {
+            if (shrunk) notes.push("Target tak pahunchne ke liye dimensions " + Math.round(w) + " × " + Math.round(h) + " px karne pade.");
+            done(blob, w, h);
+          });
+          return;
+        }
+
+        // JPEG / WebP: binary-search quality; shrink dimensions if quality alone is not enough
+        fitWithQuality(dims.w, dims.h, mime, targetBytes, myRun, function (blob, w, h, shrunk) {
+          if (shrunk) notes.push("Sirf quality kam karne se target nahi mila, isliye dimensions bhi ghata kar " + Math.round(w) + " × " + Math.round(h) + " px kar diye gaye.");
+          done(blob, w, h);
+        });
+      }
+
+      // Binary search the highest quality whose output fits targetBytes at w×h.
+      // cb(blob|null)
+      function bestQualityAt(w, h, mime, targetBytes, cb) {
+        var lo = 0.02, hi = 1.0, best = null, step = 0;
+        function iterate() {
+          if (step >= 14) { cb(best); return; }
+          step++;
+          var mid = (lo + hi) / 2;
+          encode(w, h, mime, mid).then(function (blob) {
+            if (!blob) { cb(best); return; }
+            if (blob.size <= targetBytes) { best = blob; lo = mid; }
+            else { hi = mid; }
+            iterate();
+          });
+        }
+        // First check the floor: even lowest quality might be too big
+        encode(w, h, mime, lo).then(function (blob) {
+          if (!blob) { cb(null); return; }
+          if (blob.size > targetBytes) { cb(null); return; }
+          best = blob;
+          iterate();
+        });
+      }
+
+      function fitWithQuality(w, h, mime, targetBytes, runId, cb) {
+        var scale = 1, guard = 0;
+        function attempt() {
+          if (runId !== state.runId) return;
+          var cw = Math.max(10, Math.round(w * scale));
+          var ch = Math.max(10, Math.round(h * scale));
+          bestQualityAt(cw, ch, mime, targetBytes, function (blob) {
+            if (runId !== state.runId) return;
+            if (blob) { cb(blob, cw, ch, scale < 1); return; }
+            guard++;
+            if (guard > 14 || cw <= 12 || ch <= 12) {
+              // Last resort: smallest dims at lowest quality, whatever the size
+              encode(cw, ch, mime, 0.02).then(function (b) { cb(b, cw, ch, true); });
+              return;
+            }
+            scale *= 0.82;
+            attempt();
+          });
+        }
+        attempt();
+      }
+
+      function shrinkToFit(w, h, mime, quality, targetBytes, runId, cb) {
+        var scale = 1, guard = 0;
+        function attempt() {
+          if (runId !== state.runId) return;
+          var cw = Math.max(10, Math.round(w * scale));
+          var ch = Math.max(10, Math.round(h * scale));
+          encode(cw, ch, mime, quality).then(function (blob) {
+            if (runId !== state.runId) return;
+            if (blob && blob.size <= targetBytes) { cb(blob, cw, ch, scale < 1); return; }
+            guard++;
+            if (guard > 16 || cw <= 12 || ch <= 12) { cb(blob, cw, ch, true); return; }
+            scale *= 0.85;
+            attempt();
+          });
+        }
+        attempt();
+      }
+
+      // ---------------- Download / reset ----------------
+      downloadBtn.addEventListener("click", function () {
+        if (!state.outBlob) return;
+        var a = document.createElement("a");
+        a.href = state.outURL;
+        a.download = state.outName || "compressed.jpg";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+      $("newBtn").addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        fileInput.click();
+      });
+
+      // ---------------- Pack banner ----------------
+      var pack = $("packBanner"), packToggle = $("packToggle");
+      packToggle.addEventListener("click", function () {
+        var open = pack.classList.toggle("open");
+        packToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        packToggle.textContent = open ? "Band karo · बंद करें" : "Details dekho · विवरण";
+      });
+    </script>
+
+    <!-- Adsterra ads (GitHub Pages site 6231775) -->
+    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+    <script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+  </body>
+</html>
